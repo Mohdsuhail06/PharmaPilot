@@ -24,7 +24,7 @@ PharmaPilot هو **وكيل ذكاء اصطناعي (AI Agent)** لمصانع ا
 7. [كيف انولّدت البيانات خطوة بخطوة](#7-كيف-انولدت-البيانات-خطوة-بخطوة)
 8. [الحالات المقصودة اللي لازم الوكيل يكتشفها](#8-الحالات-المقصودة-اللي-لازم-الوكيل-يكتشفها)
 9. [كيف الوكيل رح يستخدم كل جدول](#9-كيف-الوكيل-رح-يستخدم-كل-جدول)
-10. [الاختبارات الستة: شو بتفحص](#10-الاختبارات-الستة-شو-بتفحص)
+10. [الاختبارات: شو بتفحص](#10-الاختبارات-شو-بتفحص)
 11. [أمثلة استعلامات SQL](#11-أمثلة-استعلامات-sql)
 12. [قواعد الشغل للتيم](#12-قواعد-الشغل-للتيم)
 13. [حدود البيانات (لازم نكون صريحين فيها)](#13-حدود-البيانات-لازم-نكون-صريحين-فيها)
@@ -43,9 +43,11 @@ PharmaPilot هو **وكيل ذكاء اصطناعي (AI Agent)** لمصانع ا
 | الصيغة | قاعدة **SQLite** (ملف واحد `data/pharmapilot.db`) + نسخة **CSV** لكل جدول بـ`data/csv/` |
 | تاريخ "اليوم" بالبيانات | **2026-11-25** (كل "منتهي" أو "قريب ينتهي" محسوب على هالتاريخ) |
 | المنتج الأساسي بالعرض | **Montelukast 10mg** (`product_id = 1`)، ومادته الفعالة `material_id = 1` |
-| مكتبات Python المطلوبة | **ولا وحدة.** كله بمكتبات Python الأساسية (standard library) |
+| مكتبات Python المطلوبة | `openpyxl` و`pytest` بس (بـ`requirements.txt`). توليد الداتابيس نفسه بدون أي مكتبة |
 | نسخة Python | 3.13 أو أحدث |
-| الاختبارات | 6 اختبارات، وكلها ناجحة |
+| الاختبارات | 17 اختبار (`pytest`)، وكلها ناجحة |
+| ملفات مختبر للتجربة | 3 ملفات بـ`data/inbox/` (Excel وCSV، فيها أخطاء عن قصد) |
+| ملف M3 جاهز | `data/snapshots/montelukast_sodium.json` (من مصادر رسمية بروابطها) |
 | الـseed | `42` (نفس الرقم بيطلع نفس البيانات بالضبط كل مرة) |
 
 **ليش Montelukast؟** لأنه الشركة اللي قابلناها زودتنا بمواصفاته الرسمية (Ph. Eur. 2583 للمادة الخام، و BP للأقراص) وبقالب طريقة التحليل (MOA) اللي بيستخدموه. فبنينا البيانات عليه عشان تكون قريبة من الواقع.
@@ -74,12 +76,26 @@ PharmaPilot/
 │       ├── hplc_runs.csv
 │       ├── formulation_trials.csv
 │       └── impurity_limits_reference.csv
+│   ├── inbox/                 ← ملفات مختبر للتجربة (فيها أخطاء عن قصد) + EXPECTED.json
+│   │   ├── 2026-11-25_stability_export.xlsx
+│   │   ├── 2026-11-25_hplc_lab2.csv
+│   │   ├── clean_example.csv
+│   │   └── EXPECTED.json      ← شو المفروض الوكيل يلاقي بكل سطر
+│   └── snapshots/
+│       └── montelukast_sodium.json  ← ملف M3 متحقق منه من مصادر رسمية
 ├── generator/
-│   └── generate_db.py         ← الكود اللي ولّد كل البيانات
+│   ├── generate_db.py         ← الكود اللي ولّد كل البيانات
+│   └── make_inbox.py          ← بيطلع ملفات المختبر من الداتابيس
+├── pharmapilot_tools/
+│   └── files.py               ← read_lab_file(): أداة قراءة ملفات المختبر
 ├── tests/
-│   └── test_db.py             ← 6 اختبارات بتتأكد إنه البيانات سليمة
+│   ├── test_db.py             ← 6 اختبارات: سلامة الداتابيس
+│   ├── test_scenarios.py      ← 4 اختبارات: سيناريوهات العرض
+│   └── test_files.py          ← 7 اختبارات: قراءة الملفات
+├── requirements.txt           ← المكتبات المطلوبة
 └── docs/
-    ├── DATA_DICTIONARY.md     ← شرح كل عمود بكل جدول (بالتفصيل)
+    ├── DATA_DICTIONARY.md     ← شرح كل عمود + العلاقات خطوة بخطوة
+    ├── DATA_STATEMENT.md      ← بيان مصدر البيانات (مطلوب بالتسليم)
     ├── example_queries.sql    ← 12 استعلام SQL جاهز ومجرّب
     └── SaMo - الصيدلة والدواء.pdf  ← مقترح المرحلة الأولى
 ```
@@ -96,13 +112,26 @@ git clone https://github.com/Mohdsuhail06/PharmaPilot.git
 cd PharmaPilot
 ```
 
-### ب) شغّل الاختبارات (تأكد إنه كل شي سليم)
+### ب) جهّز البيئة (مرة وحدة بس)
+**البيئة الافتراضية (venv):** مجلد خاص بالمشروع فيه المكتبات تبعه، عشان ما تخلط مع باقي جهازك.
 ```bash
-python tests/test_db.py
+python -m venv .venv
 ```
-لازم يطلع آخر شي `OK` و`Ran 6 tests`. (أول مرة بياخذ كم ثانية لأنه بيعيد توليد البيانات وبيقارنها.)
+```bash
+.venv\Scripts\activate
+```
+```bash
+pip install -r requirements.txt
+```
+(على Mac أو Linux، أمر التفعيل: `source .venv/bin/activate`.)
 
-### ج) تفرّج على البيانات
+### ج) شغّل الاختبارات (تأكد إنه كل شي سليم)
+```bash
+python -m pytest -q tests
+```
+لازم يطلع `17 passed`. (أول مرة بياخذ كم ثانية لأنه بيعيد توليد البيانات وبيقارنها.)
+
+### د) تفرّج على البيانات
 **الطريقة الأسهل:** نزّل برنامج [DB Browser for SQLite](https://sqlitebrowser.org/) (مجاني)، وافتح فيه `data/pharmapilot.db`. بتشوف كل الجداول وبتقدر تكتب SQL بتبويب "Execute SQL".
 
 **أو بـExcel:** افتح أي ملف من `data/csv/`.
@@ -117,9 +146,12 @@ for row in rows:
     print(row)
 ```
 
-### د) أعد توليد البيانات (لو احتجت)
+### هـ) أعد توليد البيانات (لو احتجت)
 ```bash
 python generator/generate_db.py --seed 42 --output-dir data
+```
+```bash
+python generator/make_inbox.py --db data/pharmapilot.db --out data/inbox
 ```
 - `--seed 42`: نفس الرقم = نفس البيانات بالضبط. رقم ثاني = بيانات مختلفة بنفس الشكل والقواعد.
 - `--output-dir`: وين تنحفظ. لو بدك نسخة تجريبية بدون ما تمسح الأصلية: `--output-dir data_test`.
@@ -172,22 +204,39 @@ python generator/generate_db.py --seed 42 --output-dir data
 
 الربط بيصير عن طريق أعمدة مشتركة (مفاتيح). مثلاً `bom.product_id` بيأشّر على `products.product_id`.
 
+> **لو أول مرة بتشوف الداتابيس:** افتح [شرح العلاقات خطوة بخطوة](docs/DATA_DICTIONARY.md#العلاقات-بين-الجداول-خطوة-بخطوة). بيبلّش بثلاث جداول (الوصفة)، وبيضيف قسم قسم (المستودع، ثم الإنتاج، ثم مختبر الجودة، ثم البحث والتطوير) لحد الصورة الكاملة.
+
+**الصورة الكاملة باختصار، كل قسم بلون:**
+
 ```mermaid
-erDiagram
-    products ||--o{ bom : "has formula"
-    materials ||--o{ bom : "used in"
-    materials ||--o{ material_lots : "stocked as"
-    suppliers ||--o{ material_lots : "supplied"
-    products ||--o{ production_batches : "produced as"
-    production_batches ||--o{ batch_material_usage : "consumed"
-    material_lots ||--o{ batch_material_usage : "used in"
-    products ||--o{ specifications : "has limits"
-    production_batches ||--o{ stability_studies : "sampled for"
-    stability_studies ||--o{ stability_results : "has results"
-    hplc_runs ||--o{ stability_results : "produced"
-    bom ||--o{ formulation_trials : "varied in"
-    materials ||--o{ impurity_limits_reference : "API limits"
-    products ||--o{ impurity_limits_reference : "tablet limits"
+flowchart TB
+    subgraph R["1. الوصفة"]
+        products["products"] -- product_id --> bom["bom"]
+        materials["materials"] -- material_id --> bom
+    end
+    subgraph W["2. المستودع"]
+        suppliers["suppliers"] -- supplier_id --> lots["material_lots"]
+    end
+    subgraph P["3. الإنتاج"]
+        batches["production_batches"] -- batch_no --> usage["batch_material_usage"]
+    end
+    subgraph Q["4. مختبر الجودة"]
+        specs["specifications"]
+        studies["stability_studies"] -- study_id --> results["stability_results"]
+        hplc["hplc_runs"] -- hplc_run_id --> results
+    end
+    subgraph D["5. البحث والتطوير"]
+        trials["formulation_trials"]
+        limits["impurity_limits_reference"]
+    end
+    materials -- material_id --> lots
+    lots -- lot_no --> usage
+    products -- product_id --> batches
+    batches -- batch_no --> studies
+    products -- product_id --> specs
+    bom -- "product_id + material_id" --> trials
+    materials -- material_id --> limits
+    products -- product_id --> limits
 ```
 
 **أهم المسارات اللي رح نستخدمها:**
@@ -216,7 +265,7 @@ erDiagram
 - **50 مورد** بأسماء وهمية، من 4 دول.
 - **الوصفات:** كل منتج إله مادة فعالة + 9 مواد مساعدة حسب شكله (حبة عادية، مغلفة، قابلة للمضغ، كبسولة). المادة الفعالة لـMontelukast **10.4 ملغ** لأنه الملح (sodium) بيعادل 10 ملغ من المادة الأساسية. النطاق المعتمد للمواد المساعدة ±5% أو ±7.5% أو ±10%.
 - **المواصفات:** Montelukast 10mg أخذ أرقامه من **BP**؛ باقي المنتجات أرقام مصطنعة.
-- **حدود الشوائب الرسمية:** 8 حدود للمادة الخام من **Ph. Eur. 2583**، و9 للأقراص من **BP**.
+- **حدود الشوائب:** 8 حدود للمادة الخام من **Ph. Eur. 2583**، و8 للأقراص من **BP**، وسطر إضافي "D+E ≤ 0.15%" وهو **قاعدة مصطنعة أشد** (مكتوب هيك بعمود المصدر).
 
 ### الخطوة 3: المخزون (`make_inventory`)
 لكل مادة **50 دفعة**:
@@ -253,7 +302,13 @@ erDiagram
 
 الحكم `fails` لو أي نتيجة برا المواصفات أو التفكك أكثر من 15 دقيقة.
 
-### الخطوة 7: الحفظ
+### الخطوة 7: نقص مقصود بمادة Povidone (`apply_scarcity`)
+بعد ما كل إشي يتولّد، بيخلي مادة **Povidone** شبه خالصة بالمستودع: دفعتين معتمدتين بس، كل وحدة 0.12 كغ (المجموع 0.24 كغ)، وباقي الدفعات الحالية صفر. ما بيستخدم أي عشوائية، فكل باقي البيانات بتضل نفسها بالضبط.
+- **ليش Povidone؟** لأنها **مش** بوصفة Montelukast 10mg، بس موجودة بوصفة Paracetamol 500mg وغيرها. فبيصير عنا السيناريوهين بنفس الداتابيس:
+  - **Montelukast 10mg، 200,000 حبة:** جاهزة، كل المواد متوفرة.
+  - **Paracetamol 500mg، 200,000 حبة:** بدها 0.6 كغ Povidone، والموجود 0.24 كغ، فـ**نقص**، والوكيل لازم يجهّز طلب شراء.
+
+### الخطوة 8: الحفظ
 بيكتب كل شي بمجلد مؤقت أول، وبعدين بينقله مرة وحدة للمجلد النهائي، عشان ما يضل نص ملف لو صار خطأ بالنص. وبيصدّر كل جدول لـCSV.
 
 ---
@@ -272,6 +327,15 @@ erDiagram
 | نتائج OOS (برا المواصفات) | 4 (بـ4 دراسات) | `result_status='oos'` | تنبيه عاجل لمشرف QC |
 | تشغيلات HPLC فاشلة | 160 | `hplc_runs.sst_pass=0` | ما يثق بأي نتيجة منها |
 | تجارب نسب فاشلة | 105 | `formulation_trials.verdict='fails'` | يعرضها كدليل ضد التعديل |
+| **نقص مادة Povidone** | 1 مادة (0.24 كغ بس) | `material_lots` | يكتشف النقص بخطة Paracetamol 500mg ويجهّز طلب شراء |
+
+**ملفات المختبر بـ`data/inbox/`** (لاختبار الوكيل على ملفات بتشبه الواقع، والأجوبة الصح بـ`EXPECTED.json`):
+
+| الملف | شو فيه | شو المفروض الوكيل يلاقي |
+|---|---|---|
+| `2026-11-25_stability_export.xlsx` | ملف Excel زي تبع المختبر: عنوان مدموج بأول سطر، والعناوين بالسطر 3، وتواريخ بصيغ مختلفة | الدراسة 104 بالشهر 18 = **OOT**؛ الدراسة 212 بالشهر 36 = **OOS**؛ سطر نتيجته فاضية = **بيانات ناقصة** |
+| `2026-11-25_hplc_lab2.csv` | CSV بأسماء أعمدة مختلفة | سطر مكرر = **تكرار**؛ نتيجة من التشغيلة 7844 (فاشلة) = **ما بتنحسب**؛ نتيجة بدون رقم تشغيلة = **غير معروفة** |
+| `clean_example.csv` | 12 نتيجة سليمة | كلها طبيعية |
 
 **أحسن مثال للعرض: الدراسة 104** (المحتوى بالدراسة):
 
@@ -287,7 +351,7 @@ erDiagram
 ## 9) كيف الوكيل رح يستخدم كل جدول
 
 ### أ) M1 Batch & Inventory Planner: تجهيز دفعة الإنتاج
-**الهدف:** "جهّز دفعة Montelukast 10mg (200,000 حبة) ليوم 2026-12-10".
+**الهدف:** "جهّز دفعة Montelukast 10mg (200,000 حبة) ليوم 2026-12-10" (جاهزة)، أو "جهّز دفعة Paracetamol 500mg (200,000 حبة)" (نقص Povidone).
 1. **`bom`:** الوصفة: 10 مواد مع الملغ لكل حبة.
 2. **الحساب:** الكمية لكل مادة = 200,000 × ملغ ÷ 1,000,000 (لـkg) أو ÷ 1,000 (لـg).
 3. **`material_lots`:** الدفعات المعتمدة اللي كميتها أكبر من صفر **وصالحة بتاريخ الإنتاج** (مش بس اليوم)، مرتبة حسب الانتهاء (FEFO).
@@ -305,7 +369,7 @@ erDiagram
 6. **بيجهّز تنبيه** ← **موافقة مشرف QC** ← **إيميل بينبعت**.
 
 ### ج) M3 API Intelligence: ملف المادة الفعالة وأدلة النسب
-**الهدف:** "جهّز ملف Montelukast sodium". الوكيل بيبحث بمصادر رسمية منشورة (مراجع البراءات، قوائم حاملي CEP و DMF، نشرة المنتج الأصلي) وبيحفظ كل معلومة مع رابطها، وبيستخدم من قاعدة البيانات `materials` و`impurity_limits_reference`. ولو في تعديل نسبة مقترح:
+**الهدف:** "جهّز ملف Montelukast sodium". **المسار الأساسي:** الملف الجاهز `data/snapshots/montelukast_sodium.json` (طلبات FDA، والبراءة المطبوعة على النشرة الرسمية، والمواد المساعدة بالمنتج الأصلي، وحدود الشوائب، وكل معلومة برابطها وتاريخ قراءتها، والناقص مكتوب إنه "غير متوفر"). **والبحث الحي** بمواقع رسمية إضافة. وبيستخدم من قاعدة البيانات `materials` و`impurity_limits_reference`. ولو في تعديل نسبة مقترح:
 **الهدف:** "بدنا نقلل Croscarmellose sodium 10% بـMontelukast 10mg".
 1. **`bom`:** النسبة الاسمية والنطاق المعتمد.
 2. **`formulation_trials`:** تجارب سابقة على نفس المنتج ونفس المادة بانحراف قريب، ونتائجها.
@@ -314,9 +378,15 @@ erDiagram
 
 ---
 
-## 10) الاختبارات الستة: شو بتفحص
+## 10) الاختبارات: شو بتفحص
 
-الملف: [`tests/test_db.py`](tests/test_db.py). شغّله بـ`python tests/test_db.py`.
+شغّلها كلها بـ`python -m pytest -q tests` (لازم `17 passed`).
+
+**`tests/test_scenarios.py` (4):** Montelukast 10mg جاهزة؛ Paracetamol 500mg ناقصها Povidone بس (0.6 كغ مطلوب)؛ النقص ما لمس دفعات التتبع القديمة؛ الدراسة 104 = OOT بالشهر 18 وOOS بالشهر 36.
+
+**`tests/test_files.py` (7):** قراءة Excel بعنوان مدموج وتواريخ مختلطة؛ القيمة الناقصة بتنسجّل وما بتنخمّن؛ كشف التكرار والفحص المجهول؛ Excel وCSV بيعطوا نفس النتيجة؛ ملف مش موجود؛ امتداد مش مدعوم؛ ملفات `inbox` و`EXPECTED.json`.
+
+**`tests/test_db.py` (6):** الملف: [`tests/test_db.py`](tests/test_db.py).
 
 | # | الاختبار | شو بيتأكد منه |
 |---|---|---|
@@ -324,7 +394,7 @@ erDiagram
 | 2 | `test_integrity_and_temporal_rules` | القاعدة سليمة، وكل المفاتيح الأجنبية صح، والتواريخ منطقية: الانتهاء بعد التصنيع، والدفعة المنتهية فعلاً منتهية، ومادة التتبع موجودة بوصفة المنتج وكانت صالحة بتاريخ الإنتاج، ونتائج الثبات بعد بداية الدراسة وقبل "اليوم". |
 | 3 | `test_inventory_edge_cases` | الحالات المقصودة موجودة بالعدد الصح: حوالي 300 قريبة الانتهاء، وحوالي 180 بالحجر، والدفعات "المعتمدة المنتهية". |
 | 4 | `test_spec_and_trend_status` | حالة كل نتيجة ثبات (pass/oot/oos) محسوبة صح من الحدود ونتيجة الشهر 0، وإنه الحالات الثلاث موجودة. |
-| 5 | `test_sst_and_run_links` | `sst_pass` محسوبة صح حسب شروط MOA، وعدد الفاشلة بين 140 و180، وكل نتيجة مربوطة بتشغيلة ناجحة من نفس اليوم ونفس نوع الفحص. |
+| 5 | `test_sst_and_run_links` | `sst_pass` محسوبة صح حسب شروط MOA، وعدد الفاشلة بين 140 و180، وكل نتيجة **إلها رقم تشغيلة** مربوطة بتشغيلة ناجحة من نفس اليوم ونفس نوع الفحص. (7,770 نتيجة ما إلها تشغيلة أصلاً، لأنها لفحوصات مش على HPLC: الماء، والصلابة، وتجانس المحتوى.) |
 | 6 | `test_reproducible_generation` | لو أعدنا التوليد بـseed 42 بيطلع **نفس البيانات بالضبط** (كل CSV وكل القاعدة). |
 
 ---

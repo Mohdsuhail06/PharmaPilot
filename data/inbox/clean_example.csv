@@ -1,0 +1,13 @@
+study,batch,month,date,test,value,unit,run_id,analyst
+4,BATCH-00485,0,2023-06-28,assay,100.687,%,73,AN-05
+4,BATCH-00485,0,2023-06-28,content_uniformity_av,8.009,AV,,AN-03
+4,BATCH-00485,0,2023-06-28,dissolution_20min,97.112,%,74,AN-03
+4,BATCH-00485,0,2023-06-28,hardness,75.831,N,,AN-13
+4,BATCH-00485,0,2023-06-28,impurity_b,0.033,%,75,AN-15
+4,BATCH-00485,0,2023-06-28,impurity_c,0.085,%,75,AN-17
+4,BATCH-00485,0,2023-06-28,impurity_d_plus_e,0.024,%,75,AN-09
+4,BATCH-00485,0,2023-06-28,impurity_f,0.02,%,75,AN-01
+4,BATCH-00485,0,2023-06-28,impurity_g,0.036,%,75,AN-03
+4,BATCH-00485,0,2023-06-28,impurity_other,0.049,%,75,AN-18
+4,BATCH-00485,0,2023-06-28,total_impurities,0.247,%,75,AN-06
+4,BATCH-00485,0,2023-06-28,water,1.016,%,,AN-11

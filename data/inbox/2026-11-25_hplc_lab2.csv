@@ -1,0 +1,5 @@
+study,batch,month,date,test,value,unit,run_id,analyst
+1,BATCH-00491,0,2026-11-25,assay,100.503,%,1,AN-05
+1,BATCH-00491,0,2026-11-25,assay,100.503,%,1,AN-05
+2,BATCH-02044,0,2026-11-25,assay,100.309,%,7844,AN-07
+3,BATCH-02297,0,2026-11-25,assay,100.674,%,,AN-07

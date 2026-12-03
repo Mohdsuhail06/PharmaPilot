@@ -1,0 +1,249 @@
+{
+  "snapshot_of": "Montelukast sodium",
+  "purpose": "Hand-verified M3 (API Intelligence) dossier used as the deterministic demo path. Every value has an official source and the date it was read. Fields we could not verify from an official source are listed under 'unavailable'.",
+  "read_on": "2026-12-03",
+  "identity": {
+    "inn": "Montelukast sodium",
+    "cas_no": "151767-02-1",
+    "molecular_formula": "C35H35ClNNaO3S",
+    "class": "Leukotriene CysLT1 receptor antagonist",
+    "sources": [
+      {
+        "name": "European Pharmacopoeia monograph 2583 (copy supplied by the company)",
+        "url": null,
+        "role": "pharmacopoeia"
+      }
+    ]
+  },
+  "originator_product": {
+    "trade_name": "SINGULAIR",
+    "applications": [
+      {
+        "application": "NDA020829",
+        "form": "Tablet, film-coated",
+        "strength": "EQ 10 mg base",
+        "approval_date": "1998-02-20",
+        "holder": "Organon LLC",
+        "status": "Human prescription drug"
+      },
+      {
+        "application": "NDA020830",
+        "form": "Tablet, chewable",
+        "strength": "EQ 5 mg base",
+        "approval_date": "1998-02-20",
+        "holder": "Organon LLC",
+        "status": "Human prescription drug"
+      },
+      {
+        "application": "NDA020830",
+        "form": "Tablet, chewable",
+        "strength": "EQ 4 mg base",
+        "approval_date": "2000-03-03",
+        "holder": "Organon LLC",
+        "status": "Discontinued"
+      }
+    ],
+    "source": {
+      "name": "FDA Orange Book data file EOBZIP_2026_10 (via openFDA)",
+      "url": "https://www.fda.gov/drugs/drug-approvals-and-databases/orange-book-data-files",
+      "read_on": "2026-12-03"
+    }
+  },
+  "patents": [
+    {
+      "number": "US 5,565,473",
+      "title": null,
+      "title_note": "Not recorded: secondary sources disagree on the exact title; read it from the patent link.",
+      "country": "US",
+      "published_status": "Printed on the FDA-approved SINGULAIR label (revised 03/2012). In the Orange Book data file EOBZIP_2026_10 (checked 2026-12-03), no patents are listed for the SINGULAIR product records under NDA020829, NDA020830 and NDA021409. Generic (ANDA) approvals for montelukast sodium are dated from 2012-08-03.",
+      "legal_status_note": "Expiry and legal status must be confirmed by a patent specialist; the agent does not make legal determinations.",
+      "url": "https://patents.google.com/patent/US5565473A/en",
+      "evidence_url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/021409s036lbl.pdf",
+      "read_on": "2026-12-03"
+    }
+  ],
+  "originator_excipients": {
+    "tablet_10mg_film_coated": {
+      "core": [
+        "microcrystalline cellulose",
+        "lactose monohydrate (89.3 mg)",
+        "croscarmellose sodium",
+        "hydroxypropyl cellulose",
+        "magnesium stearate"
+      ],
+      "film_coating": [
+        "hydroxypropyl methylcellulose",
+        "hydroxypropyl cellulose",
+        "titanium dioxide",
+        "red ferric oxide",
+        "yellow ferric oxide",
+        "carnauba wax"
+      ]
+    },
+    "chewable_4mg_5mg": [
+      "mannitol",
+      "microcrystalline cellulose",
+      "hydroxypropyl cellulose",
+      "red ferric oxide",
+      "croscarmellose sodium",
+      "cherry flavor",
+      "aspartame",
+      "magnesium stearate"
+    ],
+    "api_per_unit": {
+      "tablet_10mg": "10.4 mg montelukast sodium = 10 mg montelukast",
+      "chewable_5mg": "5.2 mg",
+      "chewable_4mg": "4.2 mg"
+    },
+    "source": {
+      "name": "FDA-approved SINGULAIR label, revised 03/2012",
+      "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2012/021409s036lbl.pdf",
+      "read_on": "2026-12-03"
+    }
+  },
+  "us_generic_approvals": {
+    "first_generic_approval_date": "2012-08-03",
+    "examples": [
+      {
+        "holder": "Teva Pharmaceuticals USA",
+        "application": "ANDA078605",
+        "form": "Tablet",
+        "strength": "EQ 10 mg base",
+        "status": "Human prescription drug"
+      },
+      {
+        "holder": "Glenmark Pharmaceuticals Ltd",
+        "application": "ANDA090926",
+        "form": "Tablet",
+        "strength": "EQ 10 mg base",
+        "status": "Human prescription drug"
+      },
+      {
+        "holder": "Torrent Pharmaceuticals Ltd",
+        "application": "ANDA090984",
+        "form": "Tablet, chewable",
+        "strength": "EQ 4 mg / 5 mg base",
+        "status": "Human prescription drug"
+      },
+      {
+        "holder": "Lannett Co Inc",
+        "application": "ANDA200405",
+        "form": "Tablet, chewable",
+        "strength": "EQ 4 mg / 5 mg base",
+        "status": "Human prescription drug"
+      },
+      {
+        "holder": "Aiping Pharmaceutical Inc",
+        "application": "ANDA200889",
+        "form": "Tablet",
+        "strength": "EQ 10 mg base",
+        "status": "Human prescription drug"
+      }
+    ],
+    "role_note": "These are holders of approved finished-product applications in the US. They are not necessarily manufacturers of the API.",
+    "source": {
+      "name": "FDA Orange Book data file EOBZIP_2026_10 (via openFDA)",
+      "url": "https://www.fda.gov/drugs/drug-approvals-and-databases/orange-book-data-files",
+      "read_on": "2026-12-03"
+    },
+    "count_note": "Not counted here: the openFDA ingredient search returned 73 product records (all application types, NDA and ANDA) on 2026-12-03; a pinned ANDA-only count was not made."
+  },
+  "impurity_limits": {
+    "api_ph_eur_2583": [
+      {
+        "impurity": "A (enantiomer)",
+        "limit_pct": 0.2
+      },
+      {
+        "impurity": "B",
+        "limit_pct": 0.3
+      },
+      {
+        "impurity": "C (sum of 2 peaks)",
+        "limit_pct": 0.2
+      },
+      {
+        "impurity": "D + E",
+        "limit_pct": 0.15
+      },
+      {
+        "impurity": "F",
+        "limit_pct": 0.15
+      },
+      {
+        "impurity": "G",
+        "limit_pct": 0.15
+      },
+      {
+        "impurity": "unspecified, each",
+        "limit_pct": 0.1
+      },
+      {
+        "impurity": "total",
+        "limit_pct": 0.6
+      }
+    ],
+    "api_other": {
+      "assay_pct_anhydrous": "98.0-102.0",
+      "water_max_pct": 4.0,
+      "storage": "Airtight container, protected from light"
+    },
+    "tablets_bp": [
+      {
+        "impurity": "B",
+        "limit_pct": 0.3
+      },
+      {
+        "impurity": "C",
+        "limit_pct": 1.7
+      },
+      {
+        "impurity": "G",
+        "limit_pct": 0.5
+      },
+      {
+        "impurity": "D",
+        "limit_pct": 0.15
+      },
+      {
+        "impurity": "E",
+        "limit_pct": 0.15
+      },
+      {
+        "impurity": "F",
+        "limit_pct": 0.15
+      },
+      {
+        "impurity": "other, each",
+        "limit_pct": 0.2
+      },
+      {
+        "impurity": "total",
+        "limit_pct": 2.7
+      }
+    ],
+    "source": {
+      "name": "Ph. Eur. monograph 2583 and BP 'Montelukast Tablets' (copies supplied by the company); numbers only",
+      "url": null,
+      "read_on": "2026-11-25"
+    },
+    "note": "The database also has a stricter demo rule 'D+E combined <= 0.15%' for tablets; it is a synthetic rule, not a BP limit."
+  },
+  "unavailable": [
+    {
+      "field": "cep_holders",
+      "reason": "Not captured in this snapshot from the official EDQM Certification database; third-party aggregator lists were not used.",
+      "official_lookup": "https://www.edqm.eu/en/certification"
+    },
+    {
+      "field": "us_dmf_holders",
+      "reason": "Not captured in this snapshot from the official FDA DMF list. DMF technical contents are confidential; a holder is not necessarily the manufacturer.",
+      "official_lookup": "https://www.fda.gov/drugs/drug-master-files-dmfs/list-drug-master-files-dmfs"
+    },
+    {
+      "field": "manufacturing_route",
+      "reason": "Not summarised in this snapshot; the compound patent describes synthesis but a route summary must be reviewed by R&D.",
+      "official_lookup": "https://patents.google.com/patent/US5565473A/en"
+    }
+  ]
+}

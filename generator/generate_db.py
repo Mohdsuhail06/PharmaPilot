@@ -138,6 +138,8 @@ COMMON = (
 BP = "BP Montelukast Tablets (supplied reference)"
 PH_EUR = "Ph. Eur. 2583 Montelukast Sodium (supplied reference)"
 IN_HOUSE = "Synthetic in-house demo"
+# BP limits impurities D and E EACH at 0.15%; the combined D+E row is our stricter demo rule.
+DPE_RULE = "Synthetic conservative rule: sum of D+E <= 0.15% (BP limits D and E each at 0.15%)"
 TABLET_LIMITS = (
     ("impurity_b", 0.3, "1.55"), ("impurity_c", 1.7, "0.45"),
     ("impurity_g", 0.5, "0.92"), ("impurity_d_plus_e", 0.15, "1.16 / 1.18"),
@@ -231,14 +233,17 @@ def make_catalog(db: sqlite3.Connection, rng: random.Random) -> tuple:
             ("water", "%", None, 5, IN_HOUSE),
             ("hardness", "N", 30, 150, IN_HOUSE),
         ]
-        specs.extend((test, "%", None, limit, source) for test, limit, _ in TABLET_LIMITS)
+        specs.extend((test, "%", None, limit,
+                      DPE_RULE if test == "impurity_d_plus_e" and source == BP else source)
+                     for test, limit, _ in TABLET_LIMITS)
         spec_by_product[product] = {test: (unit, low, high) for test, unit, low, high, _ in specs}
         spec_rows.extend((product, *row) for row in specs)
     insert(db, "bom", bom_rows)
     insert(db, "specifications", spec_rows)
 
     references = [(1, None, test, limit, PH_EUR, retention) for test, limit, retention in API_LIMITS]
-    references.extend((None, 1, test, limit, BP, retention) for test, limit, retention in TABLET_LIMITS)
+    references.extend((None, 1, test, limit, DPE_RULE if test == "impurity_d_plus_e" else BP, retention)
+                      for test, limit, retention in TABLET_LIMITS)
     references.extend((None, 1, test, 0.15, BP, retention)
                       for test, retention in (("impurity_d", "1.16"), ("impurity_e", "1.18")))
     insert(db, "impurity_limits_reference", [(i, *row) for i, row in enumerate(references, 1)])
@@ -467,6 +472,33 @@ def make_trials(db: sqlite3.Connection, rng: random.Random, formulas: dict, spec
     insert(db, "formulation_trials", rows)
 
 
+SCARCE_MATERIAL = "Povidone"
+SCARCE_KEEP_KG = (0.12, 0.12)  # two small released lots remain: 0.24 kg in stock
+
+
+def apply_scarcity(db: sqlite3.Connection) -> None:
+    """Make one binder almost run out so M1 has a realistic shortage scenario.
+
+    Runs after the random draws and uses no randomness, so every other value in
+    the dataset stays identical. Povidone is not in the Montelukast 10 mg formula,
+    so that product stays 'ready' while e.g. Paracetamol 500 mg becomes 'short'.
+    Only current lots change; the zero-quantity historical lots used for
+    traceability are untouched.
+    """
+    material_id, unit = db.execute(
+        "SELECT material_id, unit FROM materials WHERE name = ?", (SCARCE_MATERIAL,)
+    ).fetchone()
+    factor = 1000 if unit == "g" else 1
+    current = db.execute(
+        """SELECT lot_no FROM material_lots WHERE material_id = ? AND qty > 0
+           ORDER BY (status = 'released' AND expiry_date > ?) DESC, expiry_date DESC, lot_no""",
+        (material_id, (AS_OF + timedelta(days=180)).isoformat()),
+    ).fetchall()
+    for index, (lot_no,) in enumerate(current):
+        qty = SCARCE_KEEP_KG[index] * factor if index < len(SCARCE_KEEP_KG) else 0.0
+        db.execute("UPDATE material_lots SET qty = ? WHERE lot_no = ?", (qty, lot_no))
+
+
 def generate(output: Path, seed: int) -> None:
     """Publish a fresh database and CSVs after generating them in a staging directory."""
     rng = random.Random(seed)
@@ -486,6 +518,7 @@ def generate(output: Path, seed: int) -> None:
                 batches = make_batches(db, rng, products, formulas, lots)
                 make_stability(db, rng, batches, specs)
                 make_trials(db, rng, formulas, specs)
+                apply_scarcity(db)
             tables = db.execute("SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name")
             for (table,) in tables:
                 rows = db.execute(f"SELECT * FROM {table} ORDER BY rowid")

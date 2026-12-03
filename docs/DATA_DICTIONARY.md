@@ -100,6 +100,7 @@
 - **180 دفعة** بالحجر (`quarantine`): ممنوع تدخل بأي خطة إنتاج.
 - **60 دفعة** مرفوضة (`rejected`).
 - **40 دفعة "خطأ إدخال":** حالتها `released` بس تاريخها منتهي. لازم الوكيل ما يصدق الحالة ويفحص التاريخ بنفسه.
+- **نقص مقصود بمادة Povidone:** كل الدفعات الحالية صفر إلا دفعتين معتمدتين (0.12 كغ لكل وحدة). Montelukast 10mg ما بيستخدمها (فبتضل جاهزة)، بس Paracetamol 500mg بدها 0.6 كغ لـ200,000 حبة، فبيطلع **نقص**.
 
 ---
 
@@ -158,7 +159,7 @@
 | `impurity_b` | شائبة B | ≤ 0.3% (BP) | نفس الأرقام |
 | `impurity_c` | شائبة C (sulfoxide، بتزيد مع الضو والأكسدة) | ≤ 1.7% (BP) | نفسه |
 | `impurity_g` | شائبة G (cis-isomer، بتزيد مع الضو) | ≤ 0.5% (BP) | نفسه |
-| `impurity_d_plus_e` | مجموع شائبتي D و E | ≤ 0.15% (BP) | نفسه |
+| `impurity_d_plus_e` | مجموع شائبتي D و E | ≤ 0.15% (**قاعدة مصطنعة أشد**؛ BP بيحد D و E كل وحدة لحالها بـ0.15%) | نفسه |
 | `impurity_f` | شائبة F | ≤ 0.15% (BP) | نفسه |
 | `impurity_other` | أي شائبة ثانية | ≤ 0.2% (BP) | نفسه |
 | `total_impurities` | مجموع الشوائب | ≤ 2.7% (BP) | نفسه |
@@ -280,26 +281,255 @@
 | `relative_retention` | TEXT | زمن الاحتباس النسبي بجهاز HPLC (بيساعد نعرف الشائبة من مكان قمتها). |
 
 **حدود المادة الخام (Ph. Eur. 2583):** A ≤ 0.2، B ≤ 0.3، C ≤ 0.2، D+E ≤ 0.15، F ≤ 0.15، G ≤ 0.15، أي شائبة ثانية ≤ 0.10، المجموع ≤ 0.6 (%).
-**حدود الأقراص (BP):** B ≤ 0.3، C ≤ 1.7، G ≤ 0.5، D و E كل وحدة ≤ 0.15، D+E ≤ 0.15، F ≤ 0.15، أي شائبة ثانية ≤ 0.2، المجموع ≤ 2.7 (%).
+**حدود الأقراص (BP):** B ≤ 0.3، C ≤ 1.7، G ≤ 0.5، D و E كل وحدة ≤ 0.15، F ≤ 0.15، أي شائبة ثانية ≤ 0.2، المجموع ≤ 2.7 (%). **وسطر D+E ≤ 0.15 قاعدة مصطنعة أشد للعرض، مش حد رسمي.**
 
 ---
 
-## العلاقات بين الجداول
+## العلاقات بين الجداول: خطوة بخطوة
+
+**الجداول مربوطة ببعض عن طريق أعمدة مشتركة (مفاتيح).** مثلاً عمود `product_id` موجود بجدول `products` وبجدول `bom`، فبنعرف أي وصفة لأي دواء.
+
+**كيف تقرأ الرسومات:**
+- كل مربع = جدول، وتحت اسمه أهم أعمدته. **PK** = المفتاح الأساسي (رقم مميّز لكل سطر)، **FK** = عمود بيأشّر على جدول ثاني.
+- الخط بين جدولين = علاقة. الطرف `||` يعني "واحد"، والطرف `o{` يعني "كثير" (صفر أو أكثر).
+- مثال: `products ||--o{ bom` تعني: **دواء واحد** إله **سطور كثيرة** بالوصفة.
+
+بنبلّش بجدولين، وبنكبّر الصورة شوي شوي لحد ما تكتمل.
+
+---
+
+### الخطوة 1: الوصفة (3 جداول)
+
+**القصة:** كل دواء إله وصفة، والوصفة مبنية من مواد. جدول `bom` هو "الجسر" بين الدواء والمواد: كل سطر فيه = مادة وحدة بدواء واحد، وكم ملغ منها بالحبة.
 
 ```mermaid
 erDiagram
-    products ||--o{ bom : "has formula"
-    materials ||--o{ bom : "used in"
-    materials ||--o{ material_lots : "stocked as"
-    suppliers ||--o{ material_lots : "supplied"
-    products ||--o{ production_batches : "produced as"
-    production_batches ||--o{ batch_material_usage : "consumed"
-    material_lots ||--o{ batch_material_usage : "used in"
-    products ||--o{ specifications : "has limits"
-    production_batches ||--o{ stability_studies : "sampled for"
-    stability_studies ||--o{ stability_results : "has results"
-    hplc_runs ||--o{ stability_results : "produced"
-    bom ||--o{ formulation_trials : "varied in"
-    materials ||--o{ impurity_limits_reference : "API limits"
-    products ||--o{ impurity_limits_reference : "tablet limits"
+    products ||--o{ bom : "has formula lines"
+    materials ||--o{ bom : "is used in"
+    products {
+        int product_id PK
+        text name
+        real strength_mg
+    }
+    bom {
+        int product_id FK
+        int material_id FK
+        real qty_mg_per_unit
+        real approved_min_pct
+        real approved_max_pct
+    }
+    materials {
+        int material_id PK
+        text name
+        text type
+        text unit
+    }
 ```
+
+**مثال من البيانات:** `product_id = 1` (Montelukast 10mg) إله 10 سطور بـ`bom`. وحدة منهم: `material_id = 1` (Montelukast sodium) بكمية 10.4 ملغ بالحبة.
+
+---
+
+### الخطوة 2: المستودع (نضيف جدولين)
+
+**القصة:** المادة ما بتيجي مرة وحدة. بتوصل على شكل **دفعات (lots)**، وكل دفعة إلها كمية وتاريخ انتهاء وحالة، وجاية من **مورد**.
+
+```mermaid
+erDiagram
+    products ||--o{ bom : "has formula lines"
+    materials ||--o{ bom : "is used in"
+    materials ||--o{ material_lots : "is stocked as"
+    suppliers ||--o{ material_lots : "delivered"
+    material_lots {
+        text lot_no PK
+        int material_id FK
+        int supplier_id FK
+        real qty
+        text expiry_date
+        text status
+    }
+    suppliers {
+        int supplier_id PK
+        text name
+        text kind
+        int avg_lead_time_days
+    }
+```
+
+**مثال:** مادة Montelukast sodium إلها 50 دفعة بـ`material_lots`. الوكيل بياخذ بس اللي حالتها `released`، وكميتها أكبر من صفر، وصالحة بتاريخ الإنتاج.
+**هون بتشتغل وحدة M1:** من `bom` بنعرف كم بدنا، ومن `material_lots` بنعرف كم عنا.
+
+---
+
+### الخطوة 3: الإنتاج والتتبع (نضيف جدولين)
+
+**القصة:** المصنع بينتج **دفعات دواء (batches)**. وكل دفعة دواء بتستهلك دفعات مواد معيّنة، وجدول `batch_material_usage` بيسجّل مين دفعة مادة دخلت بمين دفعة دواء. هاد اسمه **التتبع**: لو طلعت مشكلة بدفعة مادة، بنعرف فوراً أي أدوية تأثرت.
+
+```mermaid
+erDiagram
+    products ||--o{ production_batches : "is produced as"
+    production_batches ||--o{ batch_material_usage : "consumed"
+    material_lots ||--o{ batch_material_usage : "was used in"
+    production_batches {
+        text batch_no PK
+        int product_id FK
+        int batch_size_units
+        text mfg_date
+        text status
+    }
+    batch_material_usage {
+        text batch_no FK
+        text lot_no FK
+        real qty_used
+    }
+    material_lots {
+        text lot_no PK
+        int material_id FK
+    }
+```
+
+**ملاحظة:** `batch_material_usage` جسر ثاني، زي `bom`: بيربط "كثير مع كثير"، لأنه دفعة الدواء فيها مواد كثيرة، والمادة الوحدة ممكن تدخل بدفعات كثيرة.
+
+---
+
+### الخطوة 4: مختبر الجودة (نضيف 4 جداول)
+
+**القصة:**
+1. كل دواء إله **مواصفات**، يعني حدود مسموحة لكل فحص (`specifications`).
+2. بعد الإنتاج، بناخذ عينات من الدفعة ببلّش **دراسة ثبات** (`stability_studies`).
+3. كل فحص بكل شهر بيطلع **نتيجة** (`stability_results`).
+4. النتيجة طالعة من **تشغيلة جهاز HPLC** (`hplc_runs`)، ولازم الجهاز يكون نجح بفحص الصلاحية (SST).
+
+```mermaid
+erDiagram
+    products ||--o{ specifications : "has limits"
+    production_batches ||--o{ stability_studies : "is sampled for"
+    stability_studies ||--o{ stability_results : "has results"
+    hplc_runs |o--o{ stability_results : "produced"
+    specifications {
+        int product_id FK
+        text test_name
+        real limit_min
+        real limit_max
+        text source
+    }
+    stability_studies {
+        int study_id PK
+        text batch_no FK
+        text condition
+        text timepoints_planned
+    }
+    stability_results {
+        int study_id FK
+        int timepoint_month
+        text test_name
+        real result_value
+        int hplc_run_id FK
+        text result_status
+    }
+    hplc_runs {
+        int hplc_run_id PK
+        real sst_rsd_pct
+        int sst_plates
+        real sst_asymmetry
+        int sst_pass
+    }
+```
+
+**كيف بنحكم على نتيجة (هاد قلب وحدة M2):** بنمشي بالسلسلة: `stability_results` ← `stability_studies` (بـ`study_id`) ← `production_batches` (بـ`batch_no`) ← `products` (بـ`product_id`) ← `specifications` (بـ`product_id` + `test_name`). وهيك بنعرف الحد الصح لكل نتيجة.
+**ليش `|o` عند `hplc_runs`؟** لأنه في نتائج **ما إلها** تشغيلة HPLC (فحص الماء والصلابة وتجانس المحتوى)، فـ`hplc_run_id` عندها فاضي.
+
+---
+
+### الخطوة 5: البحث والتطوير (نضيف جدولين)
+
+**القصة:** لما بدهم يغيّروا نسبة مادة بالوصفة، بيرجعوا لـ**تجارب سابقة** (`formulation_trials`)، وللـ**حدود الرسمية للشوائب** من دساتير الأدوية (`impurity_limits_reference`). هاد بيخدم وحدة M3.
+
+```mermaid
+erDiagram
+    bom ||--o{ formulation_trials : "was varied in"
+    materials |o--o{ impurity_limits_reference : "API limits"
+    products |o--o{ impurity_limits_reference : "tablet limits"
+    formulation_trials {
+        int trial_id PK
+        int product_id FK
+        int material_id FK
+        real deviation_pct
+        real dissolution_20min
+        text verdict
+    }
+    impurity_limits_reference {
+        int reference_id PK
+        int material_id FK
+        int product_id FK
+        text impurity
+        real limit_pct
+        text source
+    }
+```
+
+**ملاحظة:** كل سطر بـ`impurity_limits_reference` إما للمادة الخام (`material_id` معبّى) أو للأقراص (`product_id` معبّى)، مش الاثنين.
+
+---
+
+### الخطوة 6: الصورة الكاملة (مقسّمة حسب أقسام المصنع)
+
+هلأ بعد ما فهمت كل جزء لحاله، هاي كل الجداول الـ13 مع بعض، كل مجموعة بلونها حسب القسم اللي بيستخدمها:
+
+```mermaid
+flowchart TB
+    subgraph R["1. الوصفة"]
+        direction LR
+        products["products<br/>الأدوية"] -- product_id --> bom["bom<br/>الوصفات"]
+        materials["materials<br/>المواد"] -- material_id --> bom
+    end
+    subgraph W["2. المستودع"]
+        direction LR
+        suppliers["suppliers<br/>الموردين"] -- supplier_id --> lots["material_lots<br/>دفعات المواد"]
+    end
+    subgraph P["3. الإنتاج"]
+        direction LR
+        batches["production_batches<br/>دفعات الإنتاج"] -- batch_no --> usage["batch_material_usage<br/>التتبع"]
+    end
+    subgraph Q["4. مختبر الجودة"]
+        direction LR
+        specs["specifications<br/>المواصفات"]
+        studies["stability_studies<br/>دراسات الثبات"] -- study_id --> results["stability_results<br/>النتائج"]
+        hplc["hplc_runs<br/>تشغيلات الجهاز"] -- hplc_run_id --> results
+    end
+    subgraph D["5. البحث والتطوير"]
+        direction LR
+        trials["formulation_trials<br/>تجارب النسب"]
+        limits["impurity_limits_reference<br/>حدود الشوائب"]
+    end
+
+    materials -- material_id --> lots
+    lots -- lot_no --> usage
+    products -- product_id --> batches
+    batches -- batch_no --> studies
+    products -- product_id --> specs
+    bom -- "product_id + material_id" --> trials
+    materials -- material_id --> limits
+    products -- product_id --> limits
+
+    classDef recipe fill:#e8f0fb,stroke:#3a6ea5,color:#1b2a3a
+    classDef wh fill:#fff8e6,stroke:#b07a00,color:#3a2a00
+    classDef prod fill:#f1e9fb,stroke:#7a4bb0,color:#2a1a3a
+    classDef qc fill:#dff3e6,stroke:#1f7a45,color:#123a22
+    classDef rd fill:#fde8e8,stroke:#b04a4a,color:#3a1414
+    class products,bom,materials recipe
+    class lots,suppliers wh
+    class batches,usage prod
+    class specs,studies,results,hplc qc
+    class trials,limits rd
+```
+
+**الكلمة المكتوبة على كل سهم** هي العمود اللي بيربط الجدولين. مثلاً `batch_no` بين دفعات الإنتاج ودراسات الثبات.
+
+### مين بيستخدم شو
+| الوحدة | الجداول اللي بتقرأها |
+|---|---|
+| **M1** (تجهيز الدفعة) | `products`، `bom`، `materials`، `material_lots`، `suppliers` |
+| **M2** (مراقبة الثبات) | `stability_studies`، `stability_results`، `hplc_runs`، `specifications`، `production_batches`، `products` |
+| **M3** (ملف المادة الفعالة) | `materials`، `impurity_limits_reference`، `formulation_trials`، `bom` |
+| **التتبع** | `production_batches`، `batch_material_usage`، `material_lots` |

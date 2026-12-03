@@ -1,0 +1,530 @@
+[
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 4,
+    "study_id": 104,
+    "month": 18,
+    "test": "assay",
+    "expect": "oot"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 5,
+    "study_id": 104,
+    "month": 18,
+    "test": "content_uniformity_av",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 6,
+    "study_id": 104,
+    "month": 18,
+    "test": "dissolution_20min",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 7,
+    "study_id": 104,
+    "month": 18,
+    "test": "hardness",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 8,
+    "study_id": 104,
+    "month": 18,
+    "test": "impurity_b",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 9,
+    "study_id": 104,
+    "month": 18,
+    "test": "impurity_c",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 10,
+    "study_id": 104,
+    "month": 18,
+    "test": "impurity_d_plus_e",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 11,
+    "study_id": 104,
+    "month": 18,
+    "test": "impurity_f",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 12,
+    "study_id": 104,
+    "month": 18,
+    "test": "impurity_g",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 13,
+    "study_id": 104,
+    "month": 18,
+    "test": "impurity_other",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 14,
+    "study_id": 104,
+    "month": 18,
+    "test": "total_impurities",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 15,
+    "study_id": 104,
+    "month": 18,
+    "test": "water",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 16,
+    "study_id": 212,
+    "month": 36,
+    "test": "assay",
+    "expect": "oos"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 17,
+    "study_id": 212,
+    "month": 36,
+    "test": "content_uniformity_av",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 18,
+    "study_id": 212,
+    "month": 36,
+    "test": "dissolution_20min",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 19,
+    "study_id": 212,
+    "month": 36,
+    "test": "hardness",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 20,
+    "study_id": 212,
+    "month": 36,
+    "test": "impurity_b",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 21,
+    "study_id": 212,
+    "month": 36,
+    "test": "impurity_c",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 22,
+    "study_id": 212,
+    "month": 36,
+    "test": "impurity_d_plus_e",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 23,
+    "study_id": 212,
+    "month": 36,
+    "test": "impurity_f",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 24,
+    "study_id": 212,
+    "month": 36,
+    "test": "impurity_g",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 25,
+    "study_id": 212,
+    "month": 36,
+    "test": "impurity_other",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 26,
+    "study_id": 212,
+    "month": 36,
+    "test": "total_impurities",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 27,
+    "study_id": 212,
+    "month": 36,
+    "test": "water",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 28,
+    "study_id": 1,
+    "month": 0,
+    "test": "assay",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 29,
+    "study_id": 1,
+    "month": 0,
+    "test": "content_uniformity_av",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 30,
+    "study_id": 1,
+    "month": 0,
+    "test": "dissolution_20min",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 31,
+    "study_id": 1,
+    "month": 0,
+    "test": "hardness",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 32,
+    "study_id": 1,
+    "month": 0,
+    "test": "impurity_b",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 33,
+    "study_id": 1,
+    "month": 0,
+    "test": "impurity_c",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 34,
+    "study_id": 1,
+    "month": 0,
+    "test": "impurity_d_plus_e",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 35,
+    "study_id": 1,
+    "month": 0,
+    "test": "impurity_f",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 36,
+    "study_id": 1,
+    "month": 0,
+    "test": "impurity_g",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 37,
+    "study_id": 1,
+    "month": 0,
+    "test": "impurity_other",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 38,
+    "study_id": 1,
+    "month": 0,
+    "test": "total_impurities",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 39,
+    "study_id": 1,
+    "month": 0,
+    "test": "water",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 40,
+    "study_id": 2,
+    "month": 0,
+    "test": "assay",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 41,
+    "study_id": 2,
+    "month": 0,
+    "test": "content_uniformity_av",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 42,
+    "study_id": 2,
+    "month": 0,
+    "test": "dissolution_20min",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 43,
+    "study_id": 2,
+    "month": 0,
+    "test": "hardness",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 44,
+    "study_id": 2,
+    "month": 0,
+    "test": "impurity_b",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 45,
+    "study_id": 2,
+    "month": 0,
+    "test": "impurity_c",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 46,
+    "study_id": 2,
+    "month": 0,
+    "test": "impurity_d_plus_e",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 47,
+    "study_id": 2,
+    "month": 0,
+    "test": "impurity_f",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 48,
+    "study_id": 2,
+    "month": 0,
+    "test": "impurity_g",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 49,
+    "study_id": 2,
+    "month": 0,
+    "test": "impurity_other",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 50,
+    "study_id": 2,
+    "month": 0,
+    "test": "total_impurities",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 51,
+    "study_id": 2,
+    "month": 0,
+    "test": "water",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 52,
+    "study_id": 3,
+    "month": 0,
+    "test": "assay",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_stability_export.xlsx",
+    "row": 53,
+    "study_id": 3,
+    "month": 0,
+    "test": "content_uniformity_av",
+    "expect": "missing_value"
+  },
+  {
+    "file": "2026-11-25_hplc_lab2.csv",
+    "row": 2,
+    "study_id": 1,
+    "month": 0,
+    "test": "assay",
+    "expect": "pass"
+  },
+  {
+    "file": "2026-11-25_hplc_lab2.csv",
+    "row": 3,
+    "study_id": 1,
+    "month": 0,
+    "test": "assay",
+    "expect": "duplicate"
+  },
+  {
+    "file": "2026-11-25_hplc_lab2.csv",
+    "row": 4,
+    "study_id": 2,
+    "month": 0,
+    "test": "assay",
+    "expect": "sst_failed"
+  },
+  {
+    "file": "2026-11-25_hplc_lab2.csv",
+    "row": 5,
+    "study_id": 3,
+    "month": 0,
+    "test": "assay",
+    "expect": "sst_unknown"
+  },
+  {
+    "file": "clean_example.csv",
+    "row": 2,
+    "study_id": 4,
+    "month": 0,
+    "test": "assay",
+    "expect": "pass"
+  },
+  {
+    "file": "clean_example.csv",
+    "row": 3,
+    "study_id": 4,
+    "month": 0,
+    "test": "content_uniformity_av",
+    "expect": "pass"
+  },
+  {
+    "file": "clean_example.csv",
+    "row": 4,
+    "study_id": 4,
+    "month": 0,
+    "test": "dissolution_20min",
+    "expect": "pass"
+  },
+  {
+    "file": "clean_example.csv",
+    "row": 5,
+    "study_id": 4,
+    "month": 0,
+    "test": "hardness",
+    "expect": "pass"
+  },
+  {
+    "file": "clean_example.csv",
+    "row": 6,
+    "study_id": 4,
+    "month": 0,
+    "test": "impurity_b",
+    "expect": "pass"
+  },
+  {
+    "file": "clean_example.csv",
+    "row": 7,
+    "study_id": 4,
+    "month": 0,
+    "test": "impurity_c",
+    "expect": "pass"
+  },
+  {
+    "file": "clean_example.csv",
+    "row": 8,
+    "study_id": 4,
+    "month": 0,
+    "test": "impurity_d_plus_e",
+    "expect": "pass"
+  },
+  {
+    "file": "clean_example.csv",
+    "row": 9,
+    "study_id": 4,
+    "month": 0,
+    "test": "impurity_f",
+    "expect": "pass"
+  },
+  {
+    "file": "clean_example.csv",
+    "row": 10,
+    "study_id": 4,
+    "month": 0,
+    "test": "impurity_g",
+    "expect": "pass"
+  },
+  {
+    "file": "clean_example.csv",
+    "row": 11,
+    "study_id": 4,
+    "month": 0,
+    "test": "impurity_other",
+    "expect": "pass"
+  },
+  {
+    "file": "clean_example.csv",
+    "row": 12,
+    "study_id": 4,
+    "month": 0,
+    "test": "total_impurities",
+    "expect": "pass"
+  },
+  {
+    "file": "clean_example.csv",
+    "row": 13,
+    "study_id": 4,
+    "month": 0,
+    "test": "water",
+    "expect": "pass"
+  }
+]
