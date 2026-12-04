@@ -226,3 +226,16 @@ The Calculations & Tests work provides three complementary capabilities within P
 - M3 supports formulation evidence comparison.
 
 Together, these modules provide calculation, validation, prediction, and evidence-screening capabilities that support the wider PharmaPilot workflow.
+
+---
+
+## 9. Review updates
+
+Changes made after the code review of PR #1 (agreed with the author):
+
+- **Pinned library versions** in `requirements.txt` (`scikit-learn==1.9.1`, `numpy==2.5.5`, `pandas==3.1.2`) so a clean install gives the same results on the demo laptop.
+- **`validate_hplc_sst(db, None)`** now returns status `UNKNOWN` instead of raising an error. 7,770 stability results (water, hardness, content uniformity) have no HPLC run, and lab files can miss the link. An ID that does not exist still raises `ValueError`.
+- **`analyze_study_trend(..., up_to_month=None)`**: a cutoff so the agent only sees pulls it would already have. Study 104 with `up_to_month=18` uses months 0-18 (slope -0.29 %/month, next value 93.692 %).
+- **`projected_cross_month`** in every trend result: the month where the fitted line meets the limit it is heading to (needs at least 3 points; `None` for a flat trend or if the limit was already crossed). Study 104 at month 18: about month 29.8.
+- **`analyze_formulation_evidence`** uses its own cursor and no longer changes the caller's `db.row_factory`.
+- **New tests** (8): unknown SST, trend cutoff, projected crossing (3 cases), a released-but-expired lot is never allocated (LOT-01036), a lot expiring on the production day is excluded, and the connection's row factory is untouched. Total: 49 tests, all passing.

@@ -14,8 +14,10 @@ def analyze_formulation_evidence(
     2. Historical formulation trials.
     3. Available impurity reference limits.
     """
-    db.row_factory = sqlite3.Row
-    bom = db.execute(
+    # Use a private cursor so the caller's connection settings stay untouched.
+    cursor = db.cursor()
+    cursor.row_factory = sqlite3.Row
+    bom = cursor.execute(
         """
         SELECT
             m.name AS material_name,
@@ -52,7 +54,7 @@ def analyze_formulation_evidence(
         and min_pct <= proposed_pct <= max_pct
     )
 
-    trials = db.execute(
+    trials = cursor.execute(
         """
         SELECT
             trial_id,
@@ -72,7 +74,7 @@ def analyze_formulation_evidence(
         (product_id, material_id, deviation_pct),
     ).fetchall()
 
-    impurity_limits = db.execute(
+    impurity_limits = cursor.execute(
         """
         SELECT impurity, limit_pct, source
         FROM impurity_limits_reference

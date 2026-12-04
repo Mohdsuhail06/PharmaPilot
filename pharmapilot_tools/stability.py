@@ -4,9 +4,22 @@ import sqlite3
 
 def validate_hplc_sst(
     db: sqlite3.Connection,
-    hplc_run_id: int,
+    hplc_run_id: int | None,
 ) -> dict:
-    """Validate an HPLC run using the project's SST criteria."""
+    """Validate an HPLC run using the project's SST criteria.
+
+    A result with no linked run (tests not done on HPLC, or a missing link in a
+    lab file) is reported as UNKNOWN so it is kept out of automated evaluation.
+    """
+
+    if hplc_run_id is None:
+        return {
+            "hplc_run_id": None,
+            "test_name": None,
+            "status": "UNKNOWN",
+            "failures": ["No HPLC run linked to this result"],
+            "recorded_sst_pass": None,
+        }
 
     run = db.execute(
         """
@@ -130,14 +143,49 @@ def analyze_stability_trend(
         "slope": slope,
         "predicted_value": predicted_value,
         "exceeds_limits": exceeds_limits,
+        "projected_cross_month": _projected_cross_month(
+            timepoints, slope, mean_x, mean_y, limit_min, limit_max
+        ),
     }
+
+
+def _projected_cross_month(
+    timepoints: list[float],
+    slope: float,
+    mean_x: float,
+    mean_y: float,
+    limit_min: float | None,
+    limit_max: float | None,
+) -> float | None:
+    """Month where the fitted line meets the limit it is moving towards.
+
+    Returns None with fewer than 3 points, for a flat trend, or when the line
+    already crossed the limit at or before the last observed month.
+    """
+    if len(timepoints) < 3 or abs(slope) <= 0.01:
+        return None
+
+    intercept = mean_y - slope * mean_x
+    limit = limit_min if slope < 0 else limit_max
+    if limit is None:
+        return None
+
+    month = (limit - intercept) / slope
+    if month <= timepoints[-1]:
+        return None
+    return round(month, 1)
 
 def analyze_study_trend(
     db: sqlite3.Connection,
     study_id: int,
     test_name: str = "assay",
+    up_to_month: int | None = None,
 ) -> dict:
-    """Analyze the trend of a test for any stability study."""
+    """Analyze the trend of a test for any stability study.
+
+    up_to_month limits the analysis to pulls the agent would already have seen
+    (e.g. 18 when reviewing the month-18 result); None uses every stored pull.
+    """
 
     # 1. Get the product linked to this stability study
     study = db.execute(
@@ -183,9 +231,10 @@ def analyze_study_trend(
         WHERE study_id = ?
           AND test_name = ?
           AND result_value IS NOT NULL
+          AND (? IS NULL OR timepoint_month <= ?)
         ORDER BY timepoint_month
         """,
-        (study_id, test_name),
+        (study_id, test_name, up_to_month, up_to_month),
     ).fetchall()
 
     if len(rows) < 2:

@@ -104,3 +104,44 @@ def test_ml_stability_integration(db):
 
     prediction = result["ml_prediction"]
     assert prediction["predicted_status"] in ("OOS", "Within specification")
+
+# --- Review fixes ---------------------------------------------------------
+
+from pharmapilot_tools.stability import analyze_study_trend
+
+
+def test_unlinked_result_has_unknown_sst(db):
+    """A result with no HPLC run (e.g. water, hardness) is UNKNOWN, not an error."""
+    result = validate_hplc_sst(db, None)
+
+    assert result["status"] == "UNKNOWN"
+    assert result["hplc_run_id"] is None
+    assert result["failures"] == ["No HPLC run linked to this result"]
+
+
+def test_study_trend_respects_cutoff(db):
+    """At month 18 the agent must not see the month 24 and 36 pulls."""
+    result = analyze_study_trend(db, 104, "assay", up_to_month=18)
+
+    assert result["months"] == [0, 3, 6, 9, 12, 18]
+    assert result["analysis"]["slope"] == pytest.approx(-0.29, abs=1e-3)
+    assert result["analysis"]["predicted_value"] == pytest.approx(93.692, abs=1e-3)
+
+
+def test_projected_cross_month_for_study_104(db):
+    """Study 104 (limit 92%) is projected to leave specification around month 30."""
+    result = analyze_study_trend(db, 104, "assay", up_to_month=18)
+
+    assert result["analysis"]["projected_cross_month"] == pytest.approx(29.8, abs=0.1)
+
+
+def test_projected_cross_month_needs_three_points():
+    result = analyze_stability_trend([0, 3], [100.0, 99.0], 92, 108)
+
+    assert result["projected_cross_month"] is None
+
+
+def test_projected_cross_month_none_when_stable():
+    result = analyze_stability_trend([0, 3, 6], [100.0, 100.0, 100.0], 92, 108)
+
+    assert result["projected_cross_month"] is None

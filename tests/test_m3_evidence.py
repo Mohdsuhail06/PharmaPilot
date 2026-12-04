@@ -121,3 +121,11 @@ def test_invalid_material_raises_error(db):
 def test_negative_percentage_raises_error(db):
     with pytest.raises(ValueError):
         analyze_formulation_evidence(db, 10, 1, -1.0)
+
+
+def test_does_not_change_callers_row_factory(db):
+    """The function must not switch the shared connection to sqlite3.Row."""
+    before = db.row_factory
+    analyze_formulation_evidence(db, 10, 1, 5.2)
+
+    assert db.row_factory is before
