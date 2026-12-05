@@ -11,7 +11,7 @@
 ```powershell
 git clone https://github.com/Mohdsuhail06/PharmaPilot.git
 cd PharmaPilot
-git checkout agent-brain
+git checkout main                   # فيه كل الشغل: البيانات + الحسابات + العقل
 git checkout -b ui-screens          # فرعك إنت، كل شغلك عليه
 python -m venv .venv
 .venv\Scripts\activate
@@ -174,7 +174,7 @@ def test_page_renders(page, tmp_path, monkeypatch):
 | 9 ديسمبر | صفحة 4 + صفحة 5 | كل خطوة بتبيّن؛ الإيميل بيتعلّم `sent` |
 | 10 ديسمبر | اختبار الصفحات + README | `python -m pytest -q` كله ينجح |
 | 11 ديسمبر | تجربة كاملة على لابتوب العرض + تصليحات | سيناريو العرض (تحت) بيمشي بدون أخطاء |
-| 12 ديسمبر | PR من `ui-screens` إلى `agent-brain` | محمد راجعه ودمجه |
+| 12 ديسمبر | PR من `ui-screens` إلى `main` | محمد راجعه ودمجه |
 
 ## 8) سيناريو العرض (للفيديو)
 1. صفحة 1: سؤال M1 بالعربي ← الأدوات بتظهر ← "ما بنقدر، نقص Povidone 0.36 kg" ← اقتراح طلب شراء.
