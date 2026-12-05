@@ -47,7 +47,9 @@ def main() -> int:
     parser.add_argument("--inbox", type=Path, default=config.INBOX)
     parser.add_argument("--app-db", type=Path, default=config.APP_DB)
     parser.add_argument("--factory-db", type=Path, default=config.FACTORY_DB)
-    parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--offline", action="store_true", help="no LLM: fixed rules")
+    parser.add_argument("--brain", choices=["claude_code", "api", "offline"], default=None,
+                        help="default from PHARMAPILOT_BRAIN (claude_code)")
     args = parser.parse_args()
     try:
         from dotenv import load_dotenv
@@ -59,7 +61,7 @@ def main() -> int:
     from pharmapilot_agent.loop import run_goal
 
     configured_goal = partial(run_goal, app_db=args.app_db, factory_db=args.factory_db,
-                              offline=args.offline)
+                              offline=args.offline, brain=args.brain)
     reports = run_daily(args.inbox, args.app_db, args.factory_db, configured_goal)
     print(json.dumps(reports, ensure_ascii=False, indent=2))
     return int(any("error" in row for row in reports))

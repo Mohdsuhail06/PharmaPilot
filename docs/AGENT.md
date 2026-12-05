@@ -11,6 +11,22 @@
                                إنسان بالدور الصحيح يوافق  ->  executor (مرة وحدة فقط)
 ```
 
+## العقل: 3 خيارات، نفس الأدوات ونفس القواعد
+| `brain` | كيف | يحتاج | متى |
+|---|---|---|---|
+| `claude_code` (الافتراضي) | `claude -p` + خادم MCP فيه أدواتنا الـ15 | Claude Code مثبّت ومسجّل دخول (اشتراك، بدون مفتاح API) | العرض والتشغيل العادي |
+| `api` | حلقة Anthropic SDK (`loop.py`) | `ANTHROPIC_API_KEY` بملف `.env` (مدفوع) | إذا صار عندنا مفتاح |
+| `offline` | قواعد ثابتة بدون LLM | ولا إشي | بدون إنترنت / خطة احتياط |
+
+الاختيار: `run_goal(..., brain="...")` أو `--brain` بالأوامر أو `PHARMAPILOT_BRAIN` بالـ`.env`.
+
+**أمان `claude -p`** (`claude_runner.py`):
+- `--strict-mcp-config` + `--tools ""`: ما في shell ولا ملفات ولا ويب ولا أي خادم MCP غير تبعنا.
+- `--allowedTools mcp__pharmapilot` + `--permission-mode dontAsk`: بس أدواتنا، بدون أسئلة.
+- بيشتغل بمجلد مؤقت فاضي، و`CLAUDE_CODE_DISABLE_CLAUDE_MDS=1` و`CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` و`--setting-sources project`: إعدادات وتعليمات صاحب الجهاز الشخصية ما بتدخل على الوكيل.
+- `ANTHROPIC_API_KEY` بينشال من البيئة: ما في فاتورة API بالغلط.
+- خادم MCP (`mcp_server.py`) بيسجّل كل أداة كخطوة بنفس التشغيل، والتشغيل بينسكّر دايماً (`done`/`stopped`/`failed`)، حتى لو انتهى الوقت.
+
 ## الملفات
 | ملف | شو بيعمل | مين كتبه |
 |---|---|---|
@@ -18,6 +34,8 @@
 | `pharmapilot_agent/prompts.py` | تعليمات النظام (القواعد والحدود) | Claude |
 | `pharmapilot_agent/loop.py` | حلقة الوكيل: حدود، تتبّع كل خطوة، تكلفة، تسجيل | Claude |
 | `pharmapilot_agent/offline.py` | إعادة تشغيل تسجيل + وضع قواعد ثابتة بدون LLM | Claude |
+| `pharmapilot_agent/mcp_server.py` | نفس الأدوات الـ15 كخادم MCP (لـ Claude Code) | Claude |
+| `pharmapilot_agent/claude_runner.py` | يشغّل `claude -p` بأمان ويسجّل النتيجة | Claude |
 | `pharmapilot_agent/cli.py` | أوامر الطرفية | Claude |
 | `pharmapilot_agent/store.py` | `app.db`: التشغيلات، الخطوات، الاقتراحات، الأدوار، التدقيق، الملفات | Codex |
 | `pharmapilot_agent/evaluate.py` | فحص ملف مختبر صف صف مقابل قاعدة المصنع | Codex |
@@ -55,15 +73,16 @@
 `thinking: adaptive`، `effort: medium`، تخزين مؤقت للتعليمات والأدوات (`cache_control`)، و`fallbacks: "default"` إذا رُفض الطلب.
 
 ## التكلفة
-السعر: $4 لكل مليون token مدخل، $20 لكل مليون مخرج، $0.20 للمخزّن مؤقتاً.
-كل تشغيل يحسب تكلفته الفعلية من `usage` وتنحفظ مع التشغيل (`runs.cost_usd`).
+- `claude_code`: ما في فاتورة لكل تشغيل (من الاشتراك). بنحفظ مع التشغيل **التكلفة المكافئة** لو كان API: هدف الإنتاج ≈ $0.24، فحص ملف مختبر ≈ $0.02 إلى $0.18.
+- `api`: $4 لكل مليون token مدخل، $20 لكل مليون مخرج، $0.20 للمخزّن مؤقتاً. التكلفة الفعلية تنحفظ بـ `runs.cost_usd`.
 
 ## التشغيل
 ```powershell
-copy .env.example .env      # وحط ANTHROPIC_API_KEY
+claude --version            # Claude Code لازم يكون مثبّت ومسجّل دخول
 python -m pharmapilot_agent run "هل نقدر نصنع 200000 حبة Paracetamol 500 mg بتاريخ 2026-12-01؟"
 python -m pharmapilot_agent run "افحص ملف المختبر هذا" --file 2026-11-25_hplc_lab2.csv
-python -m jobs.run_daily                     # الفحص اليومي (أضف --offline بدون إنترنت)
+python -m jobs.run_daily                     # الفحص اليومي (أو --brain offline بدون إنترنت)
+python -m pharmapilot_agent run "..." --brain api   # إذا في مفتاح API
 python -m pharmapilot_agent actions --status pending
 python -m pharmapilot_agent decide 4 approve --user sara --role qa_manager
 python -m pharmapilot_agent execute 4
@@ -72,5 +91,6 @@ python -m pharmapilot_agent replay data/replays/run_2.json   # بدون API
 ```
 
 ## المنفّذ مقابل غير المنفّذ
-- منفّذ: كل ما فوق، مع 77 اختبار (منها 18 للوكيل بـ Claude وهمي، بدون تكلفة).
-- غير منفّذ هنا: إرسال الإيميل الفعلي وشاشات الموافقة (P4)، ربط ERP حقيقي.
+- منفّذ: كل ما فوق، مع 88 اختبار (للوكيل وخادم MCP ومشغّل Claude Code ببرنامج وهمي، بدون تكلفة).
+- تجربة حقيقية بـ Claude Code: الفحص اليومي طلّع نفس الاقتراحات الـ6 تبعت القواعد الثابتة، والملف النظيف ما طلّع ولا اقتراح.
+- غير منفّذ هنا: إرسال الإيميل الفعلي وشاشات الموافقة (P4، شوف `docs/P4_INTERFACE.md`)، ربط ERP حقيقي.

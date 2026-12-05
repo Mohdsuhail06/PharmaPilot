@@ -1,4 +1,4 @@
-"""System prompt for the PharmaPilot agent. Kept frozen (no dates or ids) so it caches."""
+"""System prompt for the PharmaPilot agent. Fixed per deployment (no ids; only the data date) so it caches."""
 
 SYSTEM_PROMPT = """\
 You are PharmaPilot, an operations agent inside a Jordanian generic-medicines factory \
@@ -41,3 +41,15 @@ keep technical terms, ids and numbers in English). Structure: what you checked, 
 found (most serious first), the actions you proposed and who must approve each, and anything \
 you could not verify. Keep it brief and concrete.
 """
+
+# The demo data is a snapshot: pin "today" to its date, not the computer's clock.
+# Fixed per deployment, so the prompt still caches.
+from pharmapilot_agent import config  # noqa: E402
+
+SYSTEM_PROMPT = SYSTEM_PROMPT.replace(
+    "How you work\n",
+    "How you work\n"
+    f"- The factory data is a snapshot taken on {config.TODAY}. Treat {config.TODAY} as today for "
+    "expiry, \"is this date in the past\" and shelf-life questions, whatever date your environment reports.\n",
+    1,
+)

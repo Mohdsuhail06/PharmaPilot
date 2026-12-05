@@ -63,6 +63,8 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("goal")
     run.add_argument("--file", help="lab file name in data/inbox (or a path)")
     run.add_argument("--offline", action="store_true", help="no LLM: fixed rules (lab files only)")
+    run.add_argument("--brain", choices=["claude_code", "api", "offline"],
+                     help="default: claude_code (your Claude plan); api needs ANTHROPIC_API_KEY")
 
     actions = sub.add_parser("actions", help="list proposed actions")
     actions.add_argument("--status", choices=["pending", "approved", "rejected", "executing", "executed", "failed"])
@@ -89,8 +91,9 @@ def main(argv: list[str] | None = None) -> int:
         from pharmapilot_agent.loop import run_goal
 
         file_id = _register(args.file) if args.file else None
-        result = run_goal(args.goal, source="cli", file_id=file_id, offline=args.offline, on_event=_print_event)
-        if args.offline:
+        result = run_goal(args.goal, source="cli", file_id=file_id, offline=args.offline,
+                          brain=args.brain, on_event=_print_event)
+        if args.offline or args.brain == "offline":
             print(result["final_text"])
         return 0 if result["status"] == "done" else 1
 

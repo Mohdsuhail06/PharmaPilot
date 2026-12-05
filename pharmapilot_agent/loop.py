@@ -29,6 +29,7 @@ from pharmapilot_agent.tools import TOOLS, ToolContext, open_factory_readonly, r
 
 EventSink = Callable[[dict], None]
 
+BRAINS = ("claude_code", "api", "offline")
 USAGE_KEYS = ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
 
 
@@ -72,6 +73,7 @@ def run_goal(
     file_id: int | None = None,
     *,
     offline: bool = False,
+    brain: str | None = None,
     client: Any | None = None,
     app_db: Path | str | None = None,
     factory_db: Path | str | None = None,
@@ -80,8 +82,24 @@ def run_goal(
 ) -> dict:
     """Run one goal to completion. Returns run_id, status, final_text, action_ids,
     tool_calls, usage, cost_usd, seconds. Model/tool/API problems never raise: the
-    run is closed as failed or stopped and the reason is in final_text."""
+    run is closed as failed or stopped and the reason is in final_text.
+
+    brain: "claude_code" (default, config.BRAIN), "api" or "offline". Passing a
+    `client` (tests, replays) always uses the API loop below."""
     if offline:
+        brain = "offline"
+    elif client is not None:
+        brain = "api"  # an injected client (tests, replays) always means the API loop
+    else:
+        brain = brain or config.BRAIN
+    if brain not in BRAINS:
+        raise ValueError(f"unknown brain {brain!r}; use one of {', '.join(BRAINS)}")
+    if brain == "claude_code":
+        from pharmapilot_agent.claude_runner import run_goal_claude_code
+
+        return run_goal_claude_code(goal, source, file_id, app_db=app_db, factory_db=factory_db,
+                                    on_event=on_event)
+    if brain == "offline":
         from pharmapilot_agent.offline import run_goal_offline
 
         return run_goal_offline(goal, source, file_id, app_db=app_db, factory_db=factory_db, on_event=on_event)
