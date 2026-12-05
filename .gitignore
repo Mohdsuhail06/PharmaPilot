@@ -17,3 +17,7 @@ data_test/
 Thumbs.db
 .vscode/
 .idea/
+
+# Agent runtime data (local only)
+data/app.db
+data/replays/
